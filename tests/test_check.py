@@ -122,3 +122,34 @@ class Test(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.sync()
         self.assertEqual(len(self.client.data),1)
+
+    def test_hide_one(self):
+        self.sync()
+        del self.client.data['OD003']
+        with self.assertRaisesRegex(ValueError,'不可见'):
+            self.sync()
+        self.assertEqual(len(self.client.data),5)
+        self.client._attempt = {}
+        with self.assertRaisesRegex(ValueError,'不完整'):
+            self.sync()
+
+    def test_old_after_repair(self):
+        self.sync()
+        self.sync(True)
+        for state in (self.client._attempt, {}):
+            self.client._attempt = state
+            with self.assertRaisesRegex(ValueError,'旧批次'):
+                self.sync()
+        self.assertEqual(self.client.data['OD002']['核对结果'],'已解除')
+
+    def test_no_blind_retry(self):
+        self.client.checkpoint = self.path/'checkpoint.json'
+        self.client.fail=True
+        with self.assertRaises(TimeoutError):
+            self.sync()
+        # Another process gets an empty read after an ambiguous write.
+        fresh=Fake()
+        fresh.checkpoint=self.client.checkpoint
+        with self.assertRaisesRegex(ValueError,'不可见'):
+            feishu.sync(fresh,apply=True)
+        self.assertFalse(fresh.data)
