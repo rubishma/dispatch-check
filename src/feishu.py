@@ -1,4 +1,5 @@
 """只处理固定模拟数据，在专用测试表上串行执行。"""
+import batch
 import hashlib
 import json
 import os
@@ -73,9 +74,13 @@ def checkpoint(client, keys, phase):
         tmp.replace(path)
 
 
-def sync(client, fixed=False, apply=False, log=print):
-    orders = read(SAMPLE/'orders.csv', [KEY,DUE])
-    wh = read(SAMPLE/('fixed.csv' if fixed else 'warehouse.csv'), [KEY,WAY])
+def sync(client, fixed=False, apply=False, log=print, *, batch_dir=None, approved=None, collect=None):
+    signature = "fixed" if fixed else "initial"
+    if batch_dir is not None:
+        orders, wh, fixed, signature = batch.load(batch_dir)
+    else:
+        orders = read(SAMPLE/'orders.csv', [KEY,DUE])
+        wh = read(SAMPLE/('fixed.csv' if fixed else 'warehouse.csv'), [KEY,WAY])
     result = classify(orders, wh, AT)
     old, ids = {}, {}
     for rec in client.rows():
@@ -111,6 +116,11 @@ def sync(client, fixed=False, apply=False, log=print):
             k: row[k] for k in FIELDS[1:4] if row.get(k) != old[key].get(k)}
         if values:
             changes.append((key, values))
+    token = batch.digest([signature, getattr(client, 'base', ''), ids, old, changes])
+    if collect is not None:
+        collect.append(token)
+    if batch_dir is not None and apply and approved != token:
+        raise ValueError('批次或飞书数据已变化，请重新预览')
     log(f'可见 {len(ids)} 条，拟变更 {len(changes)} 条')
     for key, values in changes:
         log(key + (' 更新' if key in ids else ' 新增'))

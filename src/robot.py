@@ -1,5 +1,8 @@
 """影刀调用入口和仅绑定本机的模拟导出页。"""
 import os
+import batch
+import json
+import subprocess
 import threading
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -8,7 +11,7 @@ from urllib.request import urlopen, build_opener, ProxyHandler
 from contextlib import contextmanager
 from check import SAMPLE, ROOT, AT, run
 
-FILES = ('orders.csv', 'warehouse.csv')
+FILES = batch.FILES
 PAGE = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <title>仓库与店铺 · 报表导出</title>
 <style>body{font:17px/1.7 "Microsoft YaHei";background:#edf3f6;color:#173545;margin:8% auto;width:80%;max-width:760px}
@@ -87,12 +90,9 @@ def execute(download=yingdao, fixed=False, base=None, previous=None):
     try:
         with portal(fixed) as url:
             download(url, folder)
-        for name in FILES:
-            path = folder/name
-            expected = 'fixed.csv' if fixed and name == FILES[1] else name
-            if not path.is_file() or path.read_bytes() != (SAMPLE/expected).read_bytes():
-                raise ValueError('缺表或内容与本批不符 '+name)
+        hashes = batch.validate(folder, fixed)
         counts,_ = run(out/'核对结果',folder/FILES[0],folder/FILES[1],AT,previous)
+        batch.seal(out, fixed, hashes)
         with log.open('a',encoding='utf8') as f:
             print('两表验证通过',counts,file=f)
         return out
@@ -103,8 +103,14 @@ def execute(download=yingdao, fixed=False, base=None, previous=None):
 
 
 def main(args):
-    out = execute()
+    settings = ROOT/'work'/'flow.local'
+    opts = json.loads(settings.read_text(encoding='utf8')) if settings.exists() else {}
+    fixed = opts.get('fixed') is True
+    previous = ROOT/'docs'/'data'/'round-2.csv' if fixed else None
+    out = execute(fixed=fixed, previous=previous)
     os.startfile(str(out/'核对结果'))
+    if opts.get('preview') is True:
+        subprocess.Popen(['pythonw.exe', str(ROOT/'src'/'review.py'), str(out)], cwd=ROOT)
     return str(out)
 
 
