@@ -1,6 +1,7 @@
 """影刀调用入口和仅绑定本机的模拟导出页。"""
 import os
 import batch
+import history
 import json
 import subprocess
 import threading
@@ -93,10 +94,12 @@ def execute(download=yingdao, fixed=False, base=None, previous=None):
         hashes = batch.validate(folder, fixed)
         counts,_ = run(out/'核对结果',folder/FILES[0],folder/FILES[1],AT,previous)
         batch.seal(out, fixed, hashes)
+        (out/'异常日报.md').write_text(history.daily(history.snapshot(out)), encoding='utf8')
         with log.open('a',encoding='utf8') as f:
             print('两表验证通过',counts,file=f)
         return out
     except Exception as exc:
+        (out/'failed.json').write_text(json.dumps({'error':type(exc).__name__}),encoding='utf8')
         with log.open('a',encoding='utf8') as f:
             print('已中止',type(exc).__name__,str(exc),file=f)
         raise

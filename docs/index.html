@@ -10,7 +10,7 @@
 <nav><b><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#046e63"/><path d="M8 13 20 7l12 6v14l-12 6-12-6Zm0 0 12 6 12-6M20 19v14" fill="none" stroke="#b9f6df" stroke-width="2"/><path d="m24 23 2 2 4-5" stroke="white" stroke-width="2" fill="none"/></svg>DISPATCH CHECK</b><div class="links"><a href="#case">核对演示</a><a href="https://github.com/rubishma/dispatch-check">GitHub ↗</a></div></nav>
 <main><header><div><div class="eyebrow">IT 自动化 · 个人模拟项目</div><h1>发货异常核对助手</h1>
 <p>30 笔订单，25 条出库记录，哪些还需要跟进？用影刀下载两张表，Python 按订单号核对，再用本批文件预览飞书台账变更。</p>
-<div class="buttons"><a href="#case">对比三轮结果 ↓</a><a href="https://github.com/rubishma/dispatch-check/archive/refs/heads/main.zip">下载源码</a></div></div>
+<div class="buttons"><a href="#case">对比三轮结果 ↓</a><a href="https://github.com/rubishma/dispatch-check/releases/latest">版本下载 ↗</a></div></div>
 <figure><video controls playsinline preload="metadata" poster="cover.jpg" src="demo.mp4" aria-label="发货异常核对演示，字幕版"></video><figcaption>首版实测 · 72 秒字幕　／　<a href="demo.mp4">直接打开视频</a></figcaption></figure></header>
 <section id="case" class="panel"><div class="line"><div><h2>补单后，跟单员的备注还在吗？</h2><p>切换核对轮次，观察第一行 OD002 的变化。</p></div><a id="csv" href="data/round-1.csv" download>下载本轮台账 ↓</a></div>
 <div class="steps"><button aria-pressed="true"><span>01　首次核对</span><strong>新增 6 条</strong></button><button aria-pressed="false"><span>02　原样复跑</span><strong>新增 0 条</strong></button><button aria-pressed="false"><span>03　仓库补单</span><strong>解除 1 条</strong></button></div>
@@ -33,7 +33,7 @@
 <article><h3>缺少运单号列</h3><p>整列丢失会停止整批处理。只有部分单元格为空时，才生成待补号清单。</p></article>
 <article><h3>旧批次再次导入</h3><p>如果旧表会把已解除的订单重新标成待办，程序在写入前拦截。预览后有修改，也要重新确认。</p></article>
 <article><h3>接口只返回 5 条</h3><p>已知 6 条中有 1 条不可见，先查权限和原表。不会把缺失项直接当成新订单补写。</p></article>
-</section></main><footer><small>本页展示模拟数据，不连接真实店铺或私人飞书表。</small><a href="https://github.com/rubishma/dispatch-check/tree/main/tests">查看自动化测试 ↗</a></footer>
+</section><section class="panel"><h2>核对完成后，怎么交接？</h2><p>每批保留独立记录，生成催仓与补号清单。最新批次失败时，查询接口会提示异常，避免沿用旧数据。</p><div class="buttons"><a href="https://github.com/rubishma/dispatch-check/blob/main/docs/evidence/daily.md">看一份补单日报 ↗</a><a href="https://github.com/rubishma/dispatch-check/blob/main/docs/history.md">查看 API 和 SQL ↗</a></div></section></main><footer><small>本页展示模拟数据，不连接真实店铺或私人飞书表。</small><a href="https://github.com/rubishma/dispatch-check/tree/main/tests">查看自动化测试 ↗</a></footer>
 <script>
 const rounds=[[["OD002", "未解除", "", "", "待催仓", "待跟进"], ["OD003", "未解除", "", "", "待补单号", "待跟进"], ["OD009", "未解除", "", "", "待催仓", "待跟进"], ["OD017", "未解除", "", "", "待催仓", "待跟进"], ["OD021", "未解除", "", "", "待补单号", "待跟进"], ["OD025", "未解除", "", "", "待催仓", "待跟进"]], [["OD002", "未解除", "已联系仓库", "小林", "待催仓", "跟进中"], ["OD003", "未解除", "", "", "待补单号", "待跟进"], ["OD009", "未解除", "", "", "待催仓", "待跟进"], ["OD017", "未解除", "", "", "待催仓", "待跟进"], ["OD021", "未解除", "", "", "待补单号", "待跟进"], ["OD025", "未解除", "", "", "待催仓", "待跟进"]], [["OD002", "已解除", "已联系仓库", "小林", "待催仓", "跟进中"], ["OD003", "未解除", "", "", "待补单号", "待跟进"], ["OD009", "未解除", "", "", "待催仓", "待跟进"], ["OD017", "未解除", "", "", "待催仓", "待跟进"], ["OD021", "未解除", "", "", "待补单号", "待跟进"], ["OD025", "未解除", "", "", "待催仓", "待跟进"]]];
 const notes=['4 单超时未见出库，2 单缺运单号。OD002 已过截止时间，需要联系仓库。','小林填写“已联系仓库”后，用同一批数据重跑。系统没有重复新增，也没有覆盖备注。','仓库补录运单号 SF826002。OD002 已解除，备注仍在，人工跟进状态由跟单员决定何时关闭。'];
