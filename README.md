@@ -14,6 +14,8 @@
 
 ![三次运行的真实本地报告](docs/report.png)
 
+[GitHub Releases](https://github.com/rubishma/dispatch-check/releases) · [历史、API 与 MySQL](docs/history.md) · [补单日报样例](docs/evidence/daily.md) · [日报 Skill](skills/dispatch-daily/SKILL.md)
+
 ## 处理流程
 
 ```text

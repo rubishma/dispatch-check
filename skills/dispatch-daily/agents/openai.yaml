@@ -1,0 +1,4 @@
+interface:
+  display_name: "发货异常日报"
+  short_description: "按本地核对批次分组统计发货异常、生成待办清单并核对数据来源"
+  default_prompt: "用 $dispatch-daily 根据我指定的核对批次生成发货异常日报。"
