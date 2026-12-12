@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import sys
@@ -8,6 +9,17 @@ import check
 
 
 class RobotTest(unittest.TestCase):
+    def test_invalid_settings_stop_before_download(self):
+        with TemporaryDirectory() as d, patch.object(robot, 'ROOT', Path(d)), patch.object(robot, 'execute') as run:
+            config = Path(d)/'work'/'flow.local'
+            config.parent.mkdir()
+            for data in ('[]', '{"fixed":"true"}', '{"preview":1}', '{"fixed":null}'):
+                with self.subTest(data=data):
+                    config.write_text(data, encoding='utf8')
+                    with self.assertRaisesRegex(ValueError, '批次配置错误'):
+                        robot.main({})
+            run.assert_not_called()
+
     def test_repair(self):
         with TemporaryDirectory() as d:
             base = Path(d)

@@ -17,7 +17,7 @@
 <p id="note" aria-live="polite"></p><div class="table"><table><thead><tr><th>订单号</th><th>核对结果</th><th>备注</th><th>负责人</th><th>原异常</th><th>人工状态</th></tr></thead><tbody></tbody></table></div>
 <div class="line"><small>模拟核对时间　2026-12-12 12:00（北京时间）</small><b id="total"></b></div></section>
 <section class="details">
-<article><h3>01　影刀下载</h3><p>在本机模拟导出页下载两份 CSV，逐批检查。缺表或拿到旧文件时停止，避免误报。</p><a href="evidence/yingdao-main.txt">主流程实测日志 ↗</a></article>
+<article><h3>01　影刀下载</h3><p>在本机模拟导出页下载两份 CSV，逐批检查。缺表或拿到旧文件时停止，避免误报。</p><a href="evidence/yingdao-main.txt">主流程实测日志 ↗</a> · <a href="flow0.jpg">查看异常处理流程 ↗</a></article>
 <article><h3>02　Python 核对</h3><p>已出库却没有运单号，提醒补号。没有出库记录且超过截止时间，才催仓核实。刚到截止时间的 OD004 暂缓。</p><a href="report.png">三轮报告截图 ↗</a></article>
 <article><h3>03　飞书回读</h3><p>按订单号检查已有记录，只更新变化的系统字段。实测补单后剩 5 条待办，6 条历史记录全部保留。</p><a href="evidence/feishu.txt">接口回读日志 ↗</a></article>
 </section><section class="panel" id="dashboard"><div class="eyebrow">飞书多维表格 · 实测看板</div>

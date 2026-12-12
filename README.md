@@ -36,6 +36,7 @@
 - [操作和排错](docs/SOP.md) · [人工核对清单](samples/expected.md) · [飞书测试表配置](docs/feishu.md)
 - [核心逻辑](src/check.py) · [自动测试](tests/test_check.py) · [独立 SQL 练习](sql/practice.sql)
 - 在仓库根目录执行 `python -m unittest discover -s tests -v`。测试使用临时目录和模拟客户端，无需网络。
+- [影刀六节点实拍](docs/flow0.jpg) · [搭建步骤](docs/影刀流程.md)。配置错误时先记录原因，再抛出异常，修正后可重新运行。
 - 本地、MySQL、[影刀客户端](docs/影刀流程.md)和[飞书接口](docs/feishu.md)均已分别实测。查看[实测记录与日志](docs/实测记录.md)。影刀可选打开[本批飞书预览](docs/影刀流程.md)，有变更时需确认后才写入。见[同批实测日志](docs/evidence/batch-preview.txt)。
 
 只支持单店铺、单包裹、顺序运行。无出库记录只代表待核实，无法证明仓库漏发。演示未使用真实客户数据或衡量实际节省工时。

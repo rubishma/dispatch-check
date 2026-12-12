@@ -108,6 +108,10 @@ def execute(download=yingdao, fixed=False, base=None, previous=None):
 def main(args):
     settings = ROOT/'work'/'flow.local'
     opts = json.loads(settings.read_text(encoding='utf8')) if settings.exists() else {}
+    if not isinstance(opts, dict) or any(
+        key in opts and not isinstance(opts[key], bool) for key in ('fixed', 'preview')
+    ):
+        raise ValueError('批次配置错误，flow.local 应为 JSON 对象，fixed 和 preview 只能填 true 或 false')
     fixed = opts.get('fixed') is True
     previous = ROOT/'docs'/'data'/'round-2.csv' if fixed else None
     out = execute(fixed=fixed, previous=previous)
