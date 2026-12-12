@@ -1,4 +1,5 @@
 """只处理固定模拟数据，在专用测试表上串行执行。"""
+import hashlib
 import json
 import os
 import sys
@@ -17,6 +18,8 @@ class Client:
         self.token = ''
         self.base = '/bitable/v1/apps/{}/tables/{}/records'.format(
             env['FS_BASE'], env['FS_TABLE'])
+        target = hashlib.sha256(self.base.encode()).hexdigest()[:24]
+        self.checkpoint = ROOT/'outputs'/('sync-state-'+target+'.json')
         auth = self.request('/auth/v3/tenant_access_token/internal', {
             'app_id': env['FS_APP_ID'], 'app_secret': env['FS_APP_SECRET']})
         self.token = auth['tenant_access_token']
@@ -51,6 +54,25 @@ class Client:
         self.request(self.base+'/'+action, {'records':[item]})
 
 
+def last_attempt(client):
+    path = getattr(client, 'checkpoint', None)
+    if path and path.exists():
+        return json.loads(path.read_text(encoding='utf8'))
+    return getattr(client, '_attempt', {})
+
+
+def checkpoint(client, keys, phase):
+    # Before each request, persist even an unconfirmed key. Never blindly replay it.
+    state = {'keys': sorted(keys), 'phase': phase}
+    client._attempt = state
+    path = getattr(client, 'checkpoint', None)
+    if path:
+        path.parent.mkdir(exist_ok=True, parents=True)
+        tmp = path.with_suffix('.tmp')
+        tmp.write_text(json.dumps(state), encoding='utf8')
+        tmp.replace(path)
+
+
 def sync(client, fixed=False, apply=False, log=print):
     orders = read(SAMPLE/'orders.csv', [KEY,DUE])
     wh = read(SAMPLE/('fixed.csv' if fixed else 'warehouse.csv'), [KEY,WAY])
@@ -67,7 +89,22 @@ def sync(client, fixed=False, apply=False, log=print):
         old[key] = fields
     if not ids and (fixed or os.getenv('FS_ALLOW_EMPTY') != 'YES'):
         raise ValueError('表为空，请先核对读取权限；仅首次确认空表后设置 FS_ALLOW_EMPTY=YES')
+    phase = 2 if fixed else 1
+    prior = last_attempt(client)
+    required = set(prior.get('keys', []))
+    if required - ids.keys():
+        raise ValueError('上次已见或尝试写入的记录不可见，请核查权限和写入结果')
+    if prior.get('phase', 0) > phase:
+        raise ValueError('旧批次，禁止回退')
+    baseline = reconcile(orders, classify(orders, read(SAMPLE/'warehouse.csv', [KEY,WAY]), AT), {}, AT)
+    if ids and set(ids) != set(baseline):
+        if fixed or set(ids) != required or not required < set(baseline):
+            raise ValueError('模拟表记录不完整或范围异常，禁止补写')
     new = reconcile(orders, result, old, AT)
+    if any(row.get('核对结果') == '已解除' and new[k]['核对结果'] != '已解除'
+           for k,row in old.items()):
+        raise ValueError('旧批次会重开已解除记录，请改用补单批次')
+    attempted = set(ids)
     changes = []
     for key, row in new.items():
         values = row if key not in ids else {
@@ -79,6 +116,8 @@ def sync(client, fixed=False, apply=False, log=print):
         log(key + (' 更新' if key in ids else ' 新增'))
         if apply:
             try:
+                attempted.add(key)
+                checkpoint(client, attempted, phase)
                 client.write(ids.get(key), values)
             except Exception:
                 log(key + ' 写入待确认，停止后续写入。先查看飞书并重新预览')
@@ -86,6 +125,7 @@ def sync(client, fixed=False, apply=False, log=print):
             log(key + ' 接口返回成功')
     if apply:
         verify(client, new, log)
+        checkpoint(client, new, phase)
     return len(changes)
 
 
