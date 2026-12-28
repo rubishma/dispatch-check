@@ -6,146 +6,192 @@
 <title>发货异常核对助手 · 30 笔模拟订单的三轮核对</title>
 <meta name="description" content="对照订单与仓库出库表，区分催仓与补运单号。切换三轮实测台账，查看补录出库后飞书怎样保留跟单备注。">
 <style>
-:root{--ink:#102541;--muted:#51657e;--line:#d8e2ef;--blue:#1357d8;--tint:#f5f8fd}
+:root{color-scheme:light dark;--paper:#fff;--ink:#112947;--muted:#485e79;--line:#d2dfef;--blue:#1356c8;--accent:#1458cc;--tint:#f4f8fd;--selected:#e8f1ff;--pass:#eaf0f7;--pass-text:#384f6d;--focus:#a43e00;--shadow:#1937680c}
+@media(prefers-color-scheme:dark){
+ :root{--paper:#0e1929;--ink:#edf4ff;--muted:#b3c4db;--line:#344b67;--blue:#8cbeff;--accent:#155fcf;--tint:#152438;--selected:#203959;--pass:#283b51;--pass-text:#dfecff;--focus:#ffd080;--shadow:transparent}
+}
 *{box-sizing:border-box}
-body{font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);margin:0;background:#fff;font-variant-numeric:tabular-nums}
-main,nav,footer{width:min(1110px,92%);margin:auto}
+body{font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);margin:0;background:var(--paper);font-variant-numeric:tabular-nums}
+main,nav,footer{width:min(1120px,92%);margin:auto}
 nav,footer,.row,.links,.brand,.legend{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-nav{padding:18px 0;border-bottom:1px solid var(--line);font-size:15px}
+nav{padding:14px 0;border-bottom:1px solid var(--line)}
 .brand{gap:10px;color:var(--ink);font-weight:700}
-.links{justify-content:start;gap:22px}
+.links{justify-content:start;gap:24px}
 a{color:var(--blue);text-underline-offset:4px;text-decoration:none;font-weight:600}
 a:hover{text-decoration:underline}
 h1,h2,h3,p,figure{margin:0}
 h1,h2,h3{line-height:1.3}
-h1{font-size:clamp(28px,4.2vw,54px);letter-spacing:-.035em;margin:8px 0 12px}
-h2{font-size:clamp(21px,2.4vw,28px)}
+h1{font-size:clamp(30px,4vw,52px);letter-spacing:-.035em;margin:10px 0 14px}
+h2{font-size:clamp(22px,2.3vw,27px)}
 h3{font-size:19px}
-header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;padding:40px 0 30px}
-header p{font-size:18px}
-.kicker{color:var(--blue);font-weight:600;font-size:14px;letter-spacing:.04em}
-.action{display:inline-flex;align-items:center;gap:10px;padding:12px 19px;border-radius:8px;background:var(--blue);color:white;justify-content:center}
+header{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:48px;padding:26px 0 30px}
+header p{font-size:18px;margin:5px 0;color:var(--muted);text-wrap:balance}
+header .lead{text-wrap:wrap;font-size:clamp(19px,1.7vw,23px);color:var(--ink)}
+.lead b{display:inline-block;color:var(--blue)}
+.kicker{color:var(--blue);font-weight:600;font-size:15px;letter-spacing:.04em}
+header .links{margin-top:20px}
+.action{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:7px;background:var(--accent);color:white;justify-content:center}
 .action:hover{background:#1048ad;text-decoration:none}
-small,.hint,figcaption,footer{font-size:14px;color:var(--muted)}
+.hint,figcaption,footer{font-size:15px;color:var(--muted)}
 button{background:none;border:none;font:inherit;color:inherit;cursor:pointer;padding:0}
-a:focus-visible,button:focus-visible{outline:3px solid #6e99e4;outline-offset:3px}
-section{scroll-margin-top:16px}
-#case{border:1px solid #cedbef;border-radius:16px;box-shadow:0 9px 32px #1937680d}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+section,figure{scroll-margin-top:16px}
+#case{border:1px solid var(--line);border-radius:14px;box-shadow:0 9px 32px var(--shadow)}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
-.steps button{border-bottom:3px solid transparent;padding:17px 4px 14px;font-weight:600;color:var(--muted);border-radius:0}
-.steps button:first-child{border-top-left-radius:15px}
-.steps button:last-child{border-top-right-radius:15px}
-.steps button:hover,.steps button[aria-pressed=true]{background:#f0f6ff;color:var(--blue);border-bottom-color:var(--blue)}
-.steps span{margin-right:10px;font-size:14px}
+.steps button{display:flex;align-items:center;justify-content:center;gap:10px;border-bottom:3px solid transparent;padding:16px 4px 13px;font-weight:600;color:var(--muted);border-radius:0}
+.steps button:first-child{border-top-left-radius:13px}
+.steps button:last-child{border-top-right-radius:13px}
+.steps button:hover{background:var(--tint)}
+.steps button[aria-pressed=true]{background:var(--selected);color:var(--blue);border-bottom-color:var(--blue)}
+.steps span{font-size:15px;display:grid;place-items:center;border:1px solid var(--muted);border-radius:50%;width:27px;height:27px}
+.steps [aria-pressed=true] span{background:var(--accent);border-color:var(--accent);color:white}
+.steps small{font-size:15px;font-weight:400;padding-left:12px;border-left:1px solid var(--line)}
 .workspace{display:grid;grid-template-columns:1.65fr 1fr}
-.map,.detail{padding:26px 30px}
+.map,.detail{padding:24px 28px}
 .map h2{font-size:21px}
-#orders{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin:18px 0}
-.tile{color:#47617c;background:#edf2f8;min-height:41px;border-radius:6px;font-size:15px;font-weight:600}
+#orders{display:grid;grid-template-columns:repeat(10,1fr);gap:9px;margin:17px 0}
+.tile{color:var(--pass-text);background:var(--pass);min-height:42px;border-radius:6px;font-weight:600;position:relative}
 .tile:hover{box-shadow:inset 0 0 0 2px var(--blue)}
 .tile[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
-.tile:focus-visible{box-shadow:inset 0 0 0 3px #70a8ff}
-.legend{justify-content:start;gap:8px 16px;font-size:14px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:#edf2f8;margin-right:6px}
-.wait,.legend .wait{background:#586d89;color:white}
-.late,.legend .late{background:#1659d2;color:white}
-.missing,.legend .missing{background:#ffce78;color:#693402}
-.closed,.legend .closed{background:#b1e2d6;color:#065446}
+.tile:focus-visible{outline:3px dashed var(--focus);outline-offset:2px}
+.legend{justify-content:start;gap:8px 17px;font-size:15px}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;background:var(--pass);margin-right:6px}
+.wait,.legend .wait{background:#536a88;color:white}
+.late,.legend .late{background:#1459d2;color:white}
+.missing,.legend .missing{background:#ffce78;color:#5c3100}
+.closed,.legend .closed{background:#a5e6d5;color:#074338}
+.tile:not(.pass):after{content:"";position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:currentColor}
+.tile.missing:after,.legend .missing{border-radius:0;transform:rotate(45deg)}
+.tile.wait:after,.legend .wait{border-radius:0}
+.tile.late:after,.legend .late{border-radius:50%}
+.tile.closed:after,.legend .closed{clip-path:polygon(0 40%,32% 60%,85% 0,100% 20%,35% 100%,0 65%)}
+.legend .closed{background:var(--blue)}
 .detail{background:var(--tint);border-left:1px solid var(--line)}
 .detail h3{font-size:23px}
-.detail strong{color:var(--blue)}
-#reason{margin:13px 0;font-size:16px}
-#manual{margin-top:14px;border-top:1px solid var(--line);padding-top:12px;font-size:15px}
-.foot{padding:15px 30px;border-top:1px solid var(--line);font-size:15px}
+.detail strong{color:var(--blue);font-size:17px}
+#reason{margin:12px 0;font-size:17px}
+#manual{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.foot{padding:14px 28px;border-top:1px solid var(--line)}
 .foot b{color:var(--blue)}
-.block{padding:42px 0;border-bottom:1px solid var(--line)}
+.block{padding:36px 0;border-bottom:1px solid var(--line)}
 #ledger .row{margin-bottom:17px}
-table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
-th,td{padding:10px 16px;border-bottom:1px solid #e7edf5}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:9px 15px;border-bottom:1px solid var(--line)}
 th{background:var(--tint);color:var(--muted);font-weight:500}
-tr.active{background:#edf5ff}
+tr.active{background:var(--selected)}
 td button{color:var(--blue);font-weight:600}
 td button:hover{text-decoration:underline}
 #ledger .hint{margin-top:13px}
-.split{display:grid;grid-template-columns:1.1fr 1fr;gap:42px;align-items:center}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}
 video,img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
-figcaption{margin-top:10px}
-.entry{margin-top:20px}
-.entry p,.intro{color:var(--muted);margin:7px 0}
+video{aspect-ratio:16/9;background:#0e1f36}
+figcaption{margin-top:8px}
+.entry{margin-top:18px;padding-left:16px;border-left:3px solid var(--line)}
+.entry p,.intro{color:var(--muted);margin:6px 0}
 .entry a{font-size:15px}
 #dashboard figure{margin-top:20px}
 .history{margin-top:20px}
-.change{display:grid;grid-template-columns:185px 1fr;gap:20px;padding:13px 0;border-top:1px solid var(--line);color:#38506a}
+.change{display:grid;grid-template-columns:192px 1fr;gap:20px;padding:14px 0;border-top:1px solid var(--line);color:var(--muted)}
 footer{padding:24px 0 44px}
-@media(max-width:930px){
+@media(max-width:1020px){
+  header{gap:24px;grid-template-columns:1.25fr 1fr}
+  header p{font-size:16px}
   .map,.detail,.foot{padding:18px}
   .workspace{grid-template-columns:1.5fr 1fr}
-  #orders{gap:6px}
-  .tile{min-height:36px}
+  .map .row{gap:4px}
+  #orders{gap:7px}
+  .tile{min-height:37px}
   th,td{padding:10px 7px}
-  header p{font-size:16px}
   .split{gap:22px}
+  .steps button{gap:7px}
+  .steps small{padding-left:8px}
 }
-@media(max-width:760px){
+@media(max-width:820px){
   header,.workspace,.split{grid-template-columns:1fr}
-  header{padding:24px 0 22px;gap:16px}
-  .action{justify-self:start;padding:9px 15px;font-size:15px}
+  header{padding:22px 0;gap:18px}
+  header .links{margin-top:14px}
+  #demo{width:min(100%,520px);margin:auto}
+  .action{padding:9px 15px}
   .detail{border:0;border-top:1px solid var(--line)}
   .map,.detail,.foot{padding:16px}
-  #reason{margin:7px 0}
+  #reason{margin:7px 0;font-size:16px}
   #manual{margin-top:9px;padding-top:8px}
   .detail h3{font-size:20px}
   .row{gap:6px}
   .block{padding:28px 0}
   .change{grid-template-columns:1fr;gap:4px}
-  nav .links{gap:13px}
-  .steps span{margin-right:4px;font-size:12px}
-  .steps button{font-size:14px;padding:14px 0 11px}
+  nav .links{gap:16px}
+  .steps button{font-size:15px;padding:13px 0 10px;gap:5px}
+  .steps span{font-size:14px;width:22px;height:22px}
   .legend{gap:5px 13px}
-  .hint,small,figcaption,.legend,.foot{font-size:13px}
+  .hint,figcaption,.legend,.foot,.steps small{font-size:14px}
+  .split figure{order:2}
+  #dashboard .charts{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+  .charts img{width:1120px;max-width:none;border:none}
+  .charts a{display:block;width:max-content}
+  .charts a:focus-visible{outline-offset:-4px}
 }
-@media(max-width:570px){
-  #orders{grid-template-columns:repeat(6,1fr);gap:7px;margin:14px 0}
-  .tile{font-size:14px;min-height:34px}
-  nav{padding:12px 0;font-size:14px}
-  nav .optional{display:none}
+@media(max-width:635px){
+  #orders{grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+  .tile{font-size:15px;min-height:36px}
+  nav{padding:12px 0;font-size:15px}
+  .steps button{display:grid;gap:1px}
   .steps span{display:none}
-  .map h2{font-size:17px}
+  .steps small{border:none;padding:0}
+  .map h2{font-size:18px}
   .map .row{display:block}
   .map .hint{margin-top:4px}
-  .legend{gap:5px 10px}
-  .legend i{width:10px;height:10px;margin-right:4px}
+  .legend{gap:6px 11px}
+  .legend i{width:11px;height:11px;margin-right:4px}
   table,tbody{display:block}
   thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   tr{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);padding:9px 4px;gap:5px}
-  td{display:block;padding:2px;border:0;font-size:14px}
-  td:before{content:attr(data-name);display:block;font-size:12px;color:var(--muted)}
+  td{display:block;padding:2px;border:0;font-size:15px}
+  td:before{content:attr(data-name);display:block;font-size:13px;color:var(--muted)}
   #ledger .row{margin-bottom:10px}
+}
+@media(max-width:370px){
+  .map,.detail,.foot{padding:12px}
+  .links{gap:14px}
+  nav,.kicker,header .links,figcaption{font-size:14px}
+  td{font-size:14px}
+  header .lead{font-size:17px}
+  .legend{display:grid;grid-template-columns:repeat(2,1fr)}
+}
+@media(forced-colors:active){
+  .tile[aria-pressed=true],.steps button[aria-pressed=true]{outline:3px solid Highlight}
 }
 </style>
 </head>
 <body>
 <nav aria-label="项目导航">
   <a class="brand" href="https://github.com/rubishma"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" fill="#1357d8" rx="8"/><path d="M6 11 16 6l10 5v10l-10 5-10-5Zm0 0 10 5 10-5M16 16v10M11 8.5l10 5" fill="none" stroke="white" stroke-width="1.65" stroke-linejoin="round"/></svg>返回作品集</a>
-  <div class="links"><a class="optional" href="#case">核对演示</a><a href="#history">迭代记录</a><a href="https://github.com/rubishma/dispatch-check">源码 ↗</a></div>
+  <div class="links"><a href="#history">迭代记录</a><a href="https://github.com/rubishma/dispatch-check">源码 ↗</a></div>
 </nav>
 <main>
 <header>
-  <div><div class="kicker">个人项目　/　模拟订单 · 影刀、Python、飞书</div>
-  <h1>发货异常核对助手</h1>
-  <p>30 笔订单里，<b>4 笔要催仓，2 笔缺运单号</b>。仓库补录一单后，飞书只更新了这一条，跟单备注还在。</p></div>
-  <a class="action" href="#demo"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path fill="white" d="M1 1v14l12-7Z"/></svg>看 72 秒演示</a>
+  <div>
+    <div class="kicker">个人项目　/　影刀 · Python · 飞书</div>
+    <h1>发货异常核对助手</h1>
+    <p class="lead">30 笔模拟订单中，<b>4 笔要催仓，2 笔缺运单号。</b></p>
+    <p>按订单号核对两张表。仓库补录一单，飞书只更新这一单，跟单备注“已联系仓库”仍保留。</p>
+    <div class="links"><a class="action" href="#case">逐单查看 ↓</a><a href="#dashboard">飞书看板</a><a href="#flow">处理流程</a></div>
+  </div>
+  <figure id="demo">
+    <video controls playsinline preload="metadata" poster="cover.jpg" src="demo.mp4" aria-label="发货异常核对演示，内嵌中文字幕"></video>
+    <figcaption class="row"><span>首版操作录像 · 72 秒中文字幕</span><a href="demo.mp4">单独播放 ↗</a></figcaption>
+  </figure>
 </header>
 <section id="case" aria-label="三轮核对">
   <div class="steps" aria-label="切换轮次" role="group">
-    <button aria-pressed="true"><span>01</span>首次核对</button>
-    <button aria-pressed="false"><span>02</span>原表重跑</button>
-    <button aria-pressed="false"><span>03</span>补录出库</button>
+    <button aria-pressed="true"><span>1</span>首次核对<small>新增 6 条</small></button>
+    <button aria-pressed="false"><span>2</span>原表重跑<small>新增 0 条</small></button>
+    <button aria-pressed="false"><span>3</span>补录出库<small>更新 1 条</small></button>
   </div>
   <div class="workspace">
     <div class="map">
-      <div class="row"><h2 id="batch">30 笔订单 · 25 条出库</h2><div class="hint">选一个订单编号，查看判断依据</div></div>
-      <div id="orders" role="group" aria-label="模拟订单"></div>
+      <div class="row"><h2 id="batch">30 笔订单 · 25 条出库</h2><div class="hint">点击编号或用方向键查看原因</div></div>
+      <div id="orders" role="group" aria-label="模拟订单，方向键切换，Home 到第一单，End 到最后一单"></div>
       <div class="legend" id="legend"></div>
       <noscript>请启用 JavaScript 查看逐单判断，或直接下载下方台账。</noscript>
     </div>
@@ -165,26 +211,26 @@ footer{padding:24px 0 44px}
   <table aria-label="六条历史异常"><thead><tr><th>订单号</th><th>原异常</th><th>核对结果</th><th>负责人</th><th>跟进状态</th><th>人工备注</th></tr></thead><tbody></tbody></table>
   <p class="hint">核对时点固定为 2026 年 12 月 12 日 12:00（北京时间）。三轮都保留历史行，补单时系统更新核对结果，人工跟进状态由跟单员维护。</p>
 </section>
-<section id="demo" class="block split">
+<section id="flow" class="block split">
   <figure>
-    <video controls playsinline preload="metadata" poster="cover.jpg" src="demo.mp4" aria-label="发货异常核对演示，内嵌中文字幕"></video>
-    <figcaption>首版操作录像 · 72 秒中文字幕　<a href="demo.mp4">单独播放 ↗</a></figcaption>
+    <a href="flow0.jpg"><img src="flow0.jpg" width="812" height="318" alt="影刀主流程，执行 Python 后如遇错误，先打印日志再抛出异常"></a>
+    <figcaption>影刀主流程实拍 · 配置有误时，记录原因并在下载前停止。<a href="flow0.jpg">放大查看 ↗</a></figcaption>
   </figure>
   <div>
     <h2>从两张表到一份跟进清单</h2>
-    <div class="entry"><h3>影刀下载订单表和出库表</h3><p>用客户端从本机模拟店铺下载文件。缺表、缺列或拿到旧文件时停止核对，避免误报。</p>
-    <a href="evidence/yingdao-main.txt">下载日志</a>　<a href="flow0.jpg">影刀流程截图</a></div>
-    <div class="entry"><h3>Python 按订单号匹配</h3><p>有出库记录却缺运单号，找仓库补号。查不到出库记录，要等过了发货截止时间才催仓。</p>
+    <div class="entry"><h3>1. 影刀下载订单表和出库表</h3><p>用客户端从本机模拟店铺下载文件。缺表、缺列或拿到旧文件时停止核对，避免误报。</p>
+    <a href="evidence/yingdao-main.txt">下载日志</a>　<a href="https://github.com/rubishma/dispatch-check/blob/main/docs/影刀流程.md">搭建步骤</a></div>
+    <div class="entry"><h3>2. Python 按订单号匹配</h3><p>有出库记录却缺运单号，找仓库补号。查不到出库记录，要等过了发货截止时间才催仓。</p>
     <a href="report.png">三轮本地报告</a>　<a href="https://github.com/rubishma/dispatch-check/blob/main/docs/evidence/daily.md">补单日报</a></div>
-    <div class="entry"><h3>飞书按差异更新</h3><p>先预览变更，确认后再写入。另一次同批预览时，飞书里已有补单结果，程序没有再次写入。</p>
+    <div class="entry"><h3>3. 飞书按差异更新</h3><p>先预览变更，确认后再写入。另一次同批预览时，飞书里已有补单结果，程序没有再次写入。</p>
     <a href="evidence/feishu.txt">三轮接口回读</a>　<a href="evidence/batch-preview.txt">同批预览日志</a></div>
   </div>
 </section>
 <section id="dashboard" class="block">
   <h2>飞书看板上，为什么还有 4 笔催仓记录？</h2>
   <p class="intro">中间的图按首次发现的类型统计。OD002 已解除，仍计入 4 笔催仓历史。当天还要处理的是 3 笔催仓和 2 笔补号。</p>
-  <figure><a href="dash0.jpg"><img src="dash0.jpg" width="1284" height="338" loading="lazy" alt="飞书原始看板。未解除 5、已解除 1，历史催仓 4、补号 2，人工待跟进 5、跟进中 1。"></a>
-  <figcaption>飞书测试表实拍 · 点击放大　<a href="https://github.com/rubishma/dispatch-check/blob/main/docs/实测记录.md">查看实测条件与记录 ↗</a></figcaption></figure>
+  <figure><div class="charts" tabindex="0" role="region" aria-label="飞书看板，窄屏可左右滚动"><a href="dash0.jpg"><img src="dash0.jpg" width="1284" height="338" loading="eager" alt="飞书原始看板。未解除 5、已解除 1，历史催仓 4、补号 2，人工待跟进 5、跟进中 1。"></a></div>
+  <figcaption>飞书测试表实拍 · 窄屏可左右滑动，点击放大　<a href="https://github.com/rubishma/dispatch-check/blob/main/docs/实测记录.md">查看实测条件与记录 ↗</a></figcaption></figure>
 </section>
 <section class="block" id="history">
   <div class="row"><h2>五次迭代</h2><a href="https://github.com/rubishma/dispatch-check/releases/latest">下载发布版 ↗</a></div>
@@ -204,8 +250,8 @@ footer{padding:24px 0 44px}
 const samples = {"orders": {"OD001": "2026-12-12 10:00", "OD002": "2026-12-12 10:00", "OD003": "2026-12-12 11:00", "OD004": "2026-12-12 12:00", "OD005": "2026-12-12 10:00", "OD006": "2026-12-12 11:00", "OD007": "2026-12-12 10:00", "OD008": "2026-12-12 10:00", "OD009": "2026-12-12 11:00", "OD010": "2026-12-12 10:00", "OD011": "2026-12-12 10:00", "OD012": "2026-12-12 11:00", "OD013": "2026-12-12 10:00", "OD014": "2026-12-12 10:00", "OD015": "2026-12-12 11:00", "OD016": "2026-12-12 10:00", "OD017": "2026-12-12 10:00", "OD018": "2026-12-12 11:00", "OD019": "2026-12-12 10:00", "OD020": "2026-12-12 10:00", "OD021": "2026-12-12 11:00", "OD022": "2026-12-12 10:00", "OD023": "2026-12-12 10:00", "OD024": "2026-12-12 11:00", "OD025": "2026-12-12 10:00", "OD026": "2026-12-12 10:00", "OD027": "2026-12-12 11:00", "OD028": "2026-12-12 10:00", "OD029": "2026-12-12 10:00", "OD030": "2026-12-12 11:00"}, "warehouse": {"OD001": "SF826001", "OD003": "", "OD005": "SF826005", "OD006": "SF826006", "OD007": "SF826007", "OD008": "SF826008", "OD010": "SF826010", "OD011": "SF826011", "OD012": "SF826012", "OD013": "SF826013", "OD014": "SF826014", "OD015": "SF826015", "OD016": "SF826016", "OD018": "SF826018", "OD019": "SF826019", "OD020": "SF826020", "OD021": "", "OD022": "SF826022", "OD023": "SF826023", "OD024": "SF826024", "OD026": "SF826026", "OD027": "SF826027", "OD028": "SF826028", "OD029": "SF826029", "OD030": "SF826030"}, "fixed": {"OD001": "SF826001", "OD003": "", "OD005": "SF826005", "OD006": "SF826006", "OD007": "SF826007", "OD008": "SF826008", "OD010": "SF826010", "OD011": "SF826011", "OD012": "SF826012", "OD013": "SF826013", "OD014": "SF826014", "OD015": "SF826015", "OD016": "SF826016", "OD018": "SF826018", "OD019": "SF826019", "OD020": "SF826020", "OD021": "", "OD022": "SF826022", "OD023": "SF826023", "OD024": "SF826024", "OD026": "SF826026", "OD027": "SF826027", "OD028": "SF826028", "OD029": "SF826029", "OD030": "SF826030", "OD002": "SF826002"}, "ledgers": [[["OD002", "待催仓", "2026-12-12 10:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""], ["OD003", "待补单号", "2026-12-12 11:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""], ["OD009", "待催仓", "2026-12-12 11:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""], ["OD017", "待催仓", "2026-12-12 10:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""], ["OD021", "待补单号", "2026-12-12 11:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""], ["OD025", "待催仓", "2026-12-12 10:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""]], [["OD002", "待催仓", "2026-12-12 10:00", "未解除", "2026-12-12 12:00", "小林", "跟进中", "已联系仓库"], ["OD003", "待补单号", "2026-12-12 11:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""], ["OD009", "待催仓", "2026-12-12 11:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""], ["OD017", "待催仓", "2026-12-12 10:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""], ["OD021", "待补单号", "2026-12-12 11:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""], ["OD025", "待催仓", "2026-12-12 10:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""]], [["OD002", "待催仓", "2026-12-12 10:00", "已解除", "2026-12-12 12:00", "小林", "跟进中", "已联系仓库"], ["OD003", "待补单号", "2026-12-12 11:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""], ["OD009", "待催仓", "2026-12-12 11:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""], ["OD017", "待催仓", "2026-12-12 10:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""], ["OD021", "待补单号", "2026-12-12 11:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""], ["OD025", "待催仓", "2026-12-12 10:00", "未解除", "2026-12-12 12:00", "", "待跟进", ""]]]};
 const labels = {pass:'通过',wait:'尚未超时',late:'待催仓',missing:'待补号',closed:'已解除'};
 const notes = [
-  '飞书新增 6 条，4 笔催仓、2 笔补号。',
-  '小林填好备注后用原表重跑，飞书新增 0 条、更新 0 条。',
+  '先看 OD002 为什么要催仓，再切到“原表重跑”看小林的备注。',
+  '小林在 OD002 填了跟进备注。原表重跑，飞书没有重复写入。',
   '补入 OD002 后，飞书只更新 1 条，备注“已联系仓库”保留。'
 ];
 const get = selector => document.querySelector(selector);
@@ -233,7 +279,10 @@ function selectOrder(id) {
   get('#reason').textContent=reason;
   get('#deadline').textContent='发货截止 '+samples.orders[id].slice(-5)+'　核对时间 12:00';
   get('#manual').textContent=record ? [record[5]||'未分配',record[6],record[7]||'暂无备注'].join(' · ') : '未列入异常台账';
-  document.querySelectorAll('.tile').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+  document.querySelectorAll('.tile').forEach(b=>{
+    b.setAttribute('aria-pressed',b.dataset.id===id);
+    b.tabIndex=b.dataset.id===id?0:-1;
+  });
   document.querySelectorAll('tbody tr').forEach(tr=>tr.classList.toggle('active',tr.dataset.id===id));
 }
 function display(i) {
@@ -270,7 +319,7 @@ function display(i) {
       pick.textContent=row[0];
       pick.onclick=()=>{
         selectOrder(row[0]);
-        get('.detail').scrollIntoView({block:'center'});
+        get('.workspace').scrollIntoView({block:'center'});
         get('.tile[aria-pressed=true]').focus({preventScroll:true});
       };
       td.append(pick);
@@ -278,6 +327,19 @@ function display(i) {
   }
   selectOrder(current);
 }
+get('#orders').addEventListener('keydown',event=>{
+  if(event.altKey||event.metaKey||event.ctrlKey||!event.target.matches('.tile'))return;
+  const grid=event.currentTarget;
+  const tiles=[...grid.children],index=tiles.indexOf(event.target);
+  const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+  const next={ArrowRight:index+1,ArrowLeft:index-1,ArrowUp:index-cols,ArrowDown:index+cols,Home:0,End:tiles.length-1}[event.key];
+  if(next===undefined)return;
+  event.preventDefault();
+  if(tiles[next]){
+    selectOrder(tiles[next].dataset.id);
+    tiles[next].focus();
+  }
+});
 steps.forEach((b,i)=>b.onclick=()=>display(i));
 display(0);
 </script>
